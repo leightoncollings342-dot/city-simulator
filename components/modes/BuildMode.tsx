@@ -1,9 +1,10 @@
+// FILE PATH: components/modes/BuildMode.tsx
+// (project root; if your project has a src/ folder, put it at src/components/modes/BuildMode.tsx)
 "use client";
 import { useEffect, useState } from "react";
 import { useThree } from "@react-three/fiber";
 import { MapControls } from "@react-three/drei";
-import { useCity } from "@/store/useCity";
-
+import { useCity } from "../../store/useCity";
 
 export default function BuildMode() {
   const { place, remove } = useCity();

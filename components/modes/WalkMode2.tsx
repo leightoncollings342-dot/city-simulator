@@ -1,9 +1,12 @@
+// FILE PATH: components/modes/WalkMode2.tsx
+// (project root; if your project has a src/ folder, put it at src/components/modes/WalkMode2.tsx)
 "use client";
 import { useMemo, useRef, type Ref } from "react";
 import { useFrame } from "@react-three/fiber";
 import { useKeyboardControls } from "@react-three/drei";
 import * as THREE from "three";
 import { useCity, SOLID } from "../../store/useCity";
+import { useOrbitInput } from "./useOrbitInput";
 
 const SKIN = "#f1c27d";
 const JACKET = "#1fa2ff";
@@ -113,6 +116,10 @@ export default function WalkMode2() {
   const [, getKeys] = useKeyboardControls();
   const yaw = useRef(0);
   const speedRef = useRef(0);
+  const model = useRef<THREE.Group>(null!); // the visible person, turns independently
+  const turn = useRef(0);
+  const target = useRef(0);
+  const orbit = useOrbitInput(3.1, 0.5, 1.5, 14);
 
   const spawn = useMemo(() => {
     const { tiles } = useCity.getState();
@@ -143,20 +150,32 @@ export default function WalkMode2() {
     const move = (k.forward ? 1 : 0) - (k.back ? 1 : 0);
     speedRef.current = move === 0 ? 0 : k.run ? 2 : 1;
 
+    // face the way you're moving: turn around when walking backwards, keep facing that way when you stop
+    if (move > 0) target.current = 0;
+    if (move < 0) target.current = Math.PI;
+    turn.current = THREE.MathUtils.lerp(turn.current, target.current, 1 - Math.pow(0.0001, dt));
+    model.current.rotation.y = turn.current;
+
     const dx = Math.sin(yaw.current) * move * step;
     const dz = Math.cos(yaw.current) * move * step;
     if (!blocked(p.position.x + dx, p.position.z)) p.position.x += dx;
     if (!blocked(p.position.x, p.position.z + dz)) p.position.z += dz;
 
-    // close third-person camera
-    const off = new THREE.Vector3(-Math.sin(yaw.current) * 2.6, 1.7, -Math.cos(yaw.current) * 2.6);
+    // mouse-orbit camera: drag to rotate, wheel to zoom
+    const o = orbit.current;
+    if (move !== 0 || k.left || k.right) o.yaw = THREE.MathUtils.lerp(o.yaw, 0, 1 - Math.pow(0.05, dt));
+    const ang = yaw.current + o.yaw;
+    const horiz = o.dist * Math.cos(o.pitch);
+    const off = new THREE.Vector3(-Math.sin(ang) * horiz, o.dist * Math.sin(o.pitch), -Math.cos(ang) * horiz);
     camera.position.lerp(p.position.clone().add(off), 1 - Math.pow(0.001, dt));
     camera.lookAt(p.position.x, p.position.y + 0.9, p.position.z);
   });
 
   return (
     <group ref={player} position={[spawn[0], 0, spawn[1]]}>
-      <Person speed={speedRef} />
+      <group ref={model}>
+        <Person speed={speedRef} />
+      </group>
     </group>
   );
 }

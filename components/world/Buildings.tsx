@@ -1,7 +1,7 @@
+// FILE PATH: components/world/Buildings.tsx
+// (project root; if your project has a src/ folder, put it at src/components/world/Buildings.tsx)
 "use client";
-
-import { Tile, useCity } from "@/store/useCity";
-
+import { useCity, Tile } from "../../store/useCity";
 
 function TileMesh({ type }: { type: Tile }) {
   switch (type) {
@@ -31,6 +31,23 @@ function TileMesh({ type }: { type: Tile }) {
           <boxGeometry args={[0.9, 1.5, 0.9]} />
           <meshStandardMaterial color="#5b8dd6" />
         </mesh>
+      );
+    case "pit":
+      return (
+        <group>
+          <mesh position-y={0.012} receiveShadow>
+            <boxGeometry args={[0.96, 0.02, 0.96]} />
+            <meshStandardMaterial color="#7a5a3a" roughness={1} />
+          </mesh>
+          <mesh position-y={0.024}>
+            <boxGeometry args={[0.7, 0.02, 0.7]} />
+            <meshStandardMaterial color="#3d2b1a" roughness={1} />
+          </mesh>
+          <mesh position={[0.34, 0.04, 0.34]} scale={[1, 0.5, 1]} castShadow>
+            <sphereGeometry args={[0.16, 10, 8]} />
+            <meshStandardMaterial color="#8a6a45" roughness={1} />
+          </mesh>
+        </group>
       );
     case "park":
       return (

@@ -1,3 +1,5 @@
+// FILE PATH: app/page.tsx
+// (project root; if your project has a src/ folder, put it at src/app/page.tsx)
 "use client";
 import dynamic from "next/dynamic";
 
